@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Proposition — Aster</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/aster.css">
+<style>
+body{background:var(--ivory)}
+.pp-top{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px;border-bottom:1px solid var(--rule)}
+.pp-hero{padding:clamp(48px,8vw,104px) 0 clamp(32px,5vw,56px);display:grid;gap:22px;border-bottom:1px solid var(--ink)}
+.pp-hero h1{font:400 clamp(3rem,8vw,7rem)/.92 var(--serif);letter-spacing:-.035em}
+.pp-hero h1 em{font-style:italic}
+.pp-st{display:flex;flex-wrap:wrap;gap:12px 48px;margin:0}
+.pp-st div{display:grid;gap:4px}
+.pp-st dt{font:400 clamp(1.8rem,3vw,2.6rem)/1 var(--serif);letter-spacing:-.02em}
+.pp-st dd{margin:0;font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;padding:40px 0}
+.pp-grid .rc:hover{background:var(--ivory);color:var(--ink);transform:none;box-shadow:none}
+.pp-grid .rc:hover .rc-ig{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+.pp-aud summary{cursor:pointer;font:500 13.5px var(--sans);min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid currentColor;border-radius:99px;list-style:none}
+.pp-aud summary::-webkit-details-marker{display:none}
+.pp-aud[open] summary{margin-bottom:14px}
+.pp-a{display:grid;gap:12px;border-top:1px solid var(--rule);padding-top:12px;margin-top:4px}
+.pp-a h4{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.pp-g{display:flex;height:26px;font-size:12px;font-weight:500}
+.pp-g span{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+.pp-g span:first-child{background:var(--ink);color:var(--ivory)}
+.pp-g span:last-child{background:var(--paper)}
+.pp-r{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:13px}
+.pp-r .b{height:5px;background:var(--paper)}.pp-r .b i{display:block;height:100%;background:var(--ink)}
+.pp-r .v{font:12px var(--mono);text-align:right}
+.pp-rates{font-size:12.5px;color:var(--ink-2);border-top:1px dashed var(--rule);padding-top:10px}
+.pp-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;padding:40px 0 64px;border-top:1px solid var(--rule)}
+.pp-err{padding:20vh 0;text-align:center}
+@media print{
+  .pp-noprint{display:none!important}
+  body{background:#fff}
+  .pp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rc{break-inside:avoid}
+  .pp-aud .pp-a{display:grid!important}
+  .pp-aud summary{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="pp-top"><a class="logo" href="index.html" aria-label="Aster"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 0C53 34 66 47 100 50 66 53 53 66 50 100 47 66 34 53 0 50 34 47 47 34 50 0Z"/></svg><span>ASTER</span></a><button class="btn btn--sm btn--ghost pp-noprint" type="button" id="pdf">PDF</button></header>
+<main id="main"></main>
+</div>
+<script>
+(async () => {
+  const main = document.getElementById('main');
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  async function unpack(s) {
+    const kind = s[0], b = s.slice(1).replace(/-/g, '+').replace(/_/g, '/');
+    const bytes = Uint8Array.from(atob(b + '==='.slice((b.length + 3) % 4)), c => c.charCodeAt(0));
+    if (kind === 'j') return JSON.parse(new TextDecoder().decode(bytes));
+    const out = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+    return JSON.parse(new TextDecoder().decode(out));
+  }
+  let P;
+  try { const h = decodeURIComponent(location.hash.slice(1)); P = await unpack(h.slice(h.indexOf('~') + 1)); }
+  catch (e) { main.innerHTML = '<p class="pp-err body-l">Ce lien de proposition est incomplet ou n’est plus valide. / This proposal link is incomplete or no longer valid.</p>'; return; }
+  const fr = P.l !== 'en', loc = fr ? 'fr-FR' : 'en-GB';
+  document.documentElement.lang = fr ? 'fr' : 'en';
+  const L = fr ? { for: 'Proposition pour', sel: 'Sélection de créateurs', tal: 'créateurs proposés', aud: 'audience cumulée', date: 'Préparée le', a: 'Audience', eng: 'Engagement', lng: 'Langues', stats: 'Stats d’audience', fol: 'Abonnés', cred: 'Crédibilité', w: 'Femmes', m: 'Hommes', age: 'Âge principal', ctry: 'Pays', lang: 'Langues', int: 'Centres d’intérêt', rates: 'Tarifs indicatifs', note: 'Créateurs indépendants, contactés en direct ou via leurs représentants. Disponibilités et conditions à confirmer pour chaque talent.', cta: 'Répondre à la proposition', pdf: 'Télécharger en PDF', sec: { ecommerce: 'E-commerce', hospitality: 'Hôtellerie', 'crypto-fintech': 'Crypto & fintech' } }
+                 : { for: 'Proposal for', sel: 'Creator selection', tal: 'proposed creators', aud: 'combined audience', date: 'Prepared on', a: 'Audience', eng: 'Engagement', lng: 'Languages', stats: 'Audience stats', fol: 'Followers', cred: 'Credibility', w: 'Women', m: 'Men', age: 'Main age group', ctry: 'Countries', lang: 'Languages', int: 'Interests', rates: 'Indicative rates', note: 'Independent creators, reached directly or through their representatives. Availability and terms to be confirmed for each talent.', cta: 'Reply to this proposal', pdf: 'Download as PDF', sec: { ecommerce: 'E-commerce', hospitality: 'Hospitality', 'crypto-fintech': 'Crypto & fintech' } };
+  const num = v => v == null ? '—' : new Intl.NumberFormat(loc, { notation: 'compact', maximumFractionDigits: 1 }).format(v);
+  const pct = v => v == null ? '—' : new Intl.NumberFormat(loc, { maximumFractionDigits: 1 }).format(v) + (fr ? ' %' : '%');
+  const dn = (type, v) => { try { const s = new Intl.DisplayNames([fr ? 'fr' : 'en'], { type }).of(v); return s.charAt(0).toUpperCase() + s.slice(1); } catch (e) { return v; } };
+  const PF = { instagram: 'Instagram', tiktok: 'TikTok', twitch: 'Twitch', kick: 'Kick', x: 'X' };
+  const COL = { instagram: 'var(--ink)', tiktok: 'oklch(.66 .12 38)', twitch: 'oklch(.6 .14 300)', kick: 'oklch(.72 .16 145)', x: '#6B6559' };
+  const aud = t => t.p.reduce((s, p) => s + (p.f || 0), 0);
+  const tot = P.t.reduce((s, t) => s + aud(t), 0);
+  document.title = `${L.for} ${P.n} — Aster`;
+  const date = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(P.d));
+  const rows = (title, arr, map) => arr && arr.length ? `<div><h4>${title}</h4>${arr.map(([k, v]) => `<div class="pp-r"><span>${esc(map ? map(k) : k)}</span><span class="b"><i style="width:${Math.min(100, v)}%"></i></span><span class="v">${pct(v)}</span></div>`).join('')}</div>` : '';
+  const card = (t, i) => {
+    const a = aud(t), pfs = t.p.filter(p => p.f), nm = esc(t.n || t.h);
+    const A = t.a ? Object.entries(t.a).map(([pf, x]) => `<div class="pp-a"><h4>${PF[pf] || pf}${x.cr != null ? ` · ${L.cred} ${pct(x.cr)}` : ''}</h4>
+      <div class="pp-g"><span style="flex:${x.f}">${L.w} ${pct(x.f)}</span><span style="flex:${x.m}">${L.m} ${pct(x.m)}</span></div>
+      <p class="mono">${L.age} ${esc((x.ag || '').replace('-', '–'))}</p>${rows(L.ctry, x.co, c => dn('region', c))}${rows(L.lang, x.la, c => dn('language', c))}${rows(L.int, x.in)}</div>`).join('') : '';
+    return `<article class="rc">
+      <div class="rc-top"><span class="rc-rk">${String(i + 1).padStart(2, '0')}</span><span class="rc-geo">${esc(t.c)}<i>${esc(dn('region', t.c))}</i></span></div>
+      <div class="rc-id"><h2 class="rc-nm">${t.i ? `<a href="${esc(t.i)}" target="_blank" rel="noopener">${nm}</a>` : nm}</h2><span class="rc-hd">${esc(t.h)}${t.v ? ' <b>✓</b>' : ''}</span></div>
+      <div class="rc-big"><b>${a ? num(a) : '—'}</b><span>${L.a}</span></div>
+      ${pfs.length ? `<div class="rc-bar" aria-hidden="true">${pfs.map(p => `<i class="rc-s" style="flex:${p.f};background:${COL[p.id] || 'var(--ink)'}"></i>`).join('')}</div>` : ''}
+      <ul class="rc-leg">${t.p.map(p => `<li><i class="rc-k" style="background:${COL[p.id] || 'var(--ink)'}"></i>${PF[p.id] || p.id}<b>${num(p.f)}</b></li>`).join('')}</ul>
+      <dl class="rc-kv"><div><dt>${L.eng}</dt><dd>${t.e == null ? '—' : pct(t.e)}</dd></div><div><dt>${L.lng}</dt><dd>${(t.l || []).map(x => x.toUpperCase()).join(' · ') || '—'}</dd></div></dl>
+      ${t.k && t.k.length ? `<ul class="rc-cats">${t.k.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
+      ${t.r ? `<p class="pp-rates"><b>${L.rates} :</b> ${esc(t.r)}</p>` : ''}
+      <div class="rc-act">${A ? `<details class="pp-aud" style="flex:1"><summary>${L.stats}</summary>${A}</details>` : ''}${t.i ? `<a class="rc-ig" href="${esc(t.i)}" target="_blank" rel="noopener">Instagram ↗</a>` : ''}</div>
+    </article>`;
+  };
+  const subject = encodeURIComponent(`${L.for} ${P.n}`);
+  main.innerHTML = `<section class="pp-hero">
+      <p class="eyebrow"><span class="num">Aster</span>${L.sel}</p>
+      <h1>${L.for} <em>${esc(P.n)}</em></h1>
+      ${P.m ? `<p class="body-l">${esc(P.m)}</p>` : ''}
+      <dl class="pp-st"><div><dt>${P.t.length}</dt><dd>${L.tal}</dd></div><div><dt>${num(tot)}</dt><dd>${L.aud}</dd></div><div><dt>${esc(date)}</dt><dd>${L.date}</dd></div></dl>
+    </section>
+    <div class="pp-grid">${P.t.map(card).join('')}</div>
+    <div class="pp-foot"><p class="mono muted" style="max-width:46em">${L.note}</p><a class="btn pp-noprint" href="mailto:contact@agencyaster.com?subject=${subject}">${L.cta}</a></div>`;
+  const b = document.getElementById('pdf'); b.textContent = L.pdf;
+  b.addEventListener('click', () => { document.querySelectorAll('.pp-aud').forEach(d => { d.open = true; }); window.print(); });
+})();
+</script>
+</body>
+</html>

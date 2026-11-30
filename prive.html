@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Espace privé — Aster</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/aster.css">
+<style>
+body{background:var(--ivory)}
+.pv-top{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px;border-bottom:1px solid var(--rule)}
+.pv-top .logo{font-size:17px}
+.pv-tag{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.pv-login{max-width:420px;margin:12vh auto 0;display:grid;gap:18px}
+.pv-login h1{font:400 clamp(2.4rem,5vw,3.6rem)/1 var(--serif);letter-spacing:-.03em}
+.pv-field{display:grid;gap:6px}
+.pv-field label{font:500 11.5px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.pv-field input,.pv-field select,.pv-field textarea{font:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:0;min-height:44px;box-sizing:border-box;width:100%}
+.pv-err{color:#9b2c1f;font-size:14px;min-height:1.4em}
+.pv-app{display:grid;grid-template-columns:minmax(220px,260px) minmax(0,1fr);gap:32px;padding:28px 0 160px}
+@media(max-width:900px){.pv-app{grid-template-columns:1fr}}
+.pv-filters{display:grid;gap:14px;align-content:start;position:sticky;top:16px}
+.pv-chk{display:flex;gap:10px;align-items:center;font-size:14px;min-height:32px}
+.pv-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.pv-head h2{font:400 clamp(1.8rem,3vw,2.4rem)/1.05 var(--serif);letter-spacing:-.02em}
+.pv-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pv-sbtn{font:500 13px var(--sans);min-height:40px;padding:0 14px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.pv-sbtn:hover{background:var(--ink);color:var(--ivory)}
+.pv-tbl-w{overflow-x:auto;border-top:1px solid var(--ink)}
+table.pv{width:100%;border-collapse:collapse;font-size:14px;min-width:880px}
+table.pv th{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);white-space:nowrap}
+table.pv td{padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.pv tr.is-sel td{background:#E6E0D3}
+table.pv .num{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.pv-nm{font:400 1.15rem/1.15 var(--serif)}
+.pv-hd{font:500 12px var(--mono);color:var(--ink-2)}
+.pv-hd a{color:inherit}
+.pv-pill{display:inline-block;font:500 10.5px var(--mono);letter-spacing:.04em;padding:3px 7px;border:1px solid var(--rule);white-space:nowrap}
+.pv-pill--oui{background:#16140F;color:#F4F0E7;border-color:#16140F}
+.pv-pill--non{color:#9b2c1f;border-color:#9b2c1f}
+.pv-note{font-size:12.5px;color:var(--ink-2);max-width:26em}
+.pv-note details summary{cursor:pointer;color:var(--ink)}
+.pv-bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--ivory);z-index:50;padding:16px 0}
+.pv-bar-in{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+.pv-bar .pv-field label{color:#C9C2B4}
+.pv-bar .pv-field input,.pv-bar .pv-field select{background:#221F18;color:var(--ivory);border-color:rgba(244,240,231,.3)}
+.pv-count{font:400 1.6rem/1 var(--serif);min-width:7em}
+.pv-count small{display:block;font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#C9C2B4;margin-top:6px}
+.pv-out{margin-top:12px;display:none;gap:8px;flex-wrap:wrap;align-items:center;width:100%}
+.pv-out input{flex:1;min-width:240px;font:12px var(--mono);padding:10px;background:#221F18;color:var(--ivory);border:1px solid rgba(244,240,231,.3);min-height:44px}
+.pv-hist{margin-top:40px}
+.pv-hist li{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--rule);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="pv-top"><a class="logo" href="index.html" aria-label="Aster"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 0C53 34 66 47 100 50 66 53 53 66 50 100 47 66 34 53 0 50 34 47 47 34 50 0Z"/></svg><span>ASTER</span></a><span class="pv-tag">Espace privé · propositions</span></header>
+
+<form class="pv-login" id="login" autocomplete="off">
+<h1>Espace <em>privé.</em></h1>
+<p class="body-l">Tout le réseau et le pipe, réservés à l’équipe Aster.</p>
+<div class="pv-field"><label for="pw">Mot de passe</label><input id="pw" type="password" required autocomplete="current-password"></div>
+<button class="btn" type="submit">Ouvrir</button>
+<p class="pv-err" id="err" role="alert"></p>
+</form>
+
+<div id="app" hidden>
+<div class="pv-app">
+<aside class="pv-filters" aria-label="Filtres">
+<div class="pv-field"><label for="f-q">Recherche</label><input id="f-q" type="search" placeholder="Nom, @, agence, note…"></div>
+<div class="pv-field"><label for="f-src">Source</label><select id="f-src"><option value="">Tout</option><option value="site">Réseau du site</option><option value="pipe">Pipe Hotel</option></select></div>
+<div class="pv-field"><label for="f-ctry">Pays</label><select id="f-ctry"><option value="">Tous</option></select></div>
+<div class="pv-field"><label for="f-pf">Plateforme</label><select id="f-pf"><option value="">Toutes</option><option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="twitch">Twitch</option><option value="x">X</option></select></div>
+<div class="pv-field"><label for="f-min">Abonnés minimum</label><select id="f-min"><option value="0">Tous</option><option value="10000">10K+</option><option value="50000">50K+</option><option value="100000">100K+</option><option value="250000">250K+</option><option value="500000">500K+</option><option value="1000000">1M+</option></select></div>
+<div class="pv-field"><label for="f-sec">Secteur</label><select id="f-sec"><option value="">Tous</option><option value="ecommerce">E-commerce</option><option value="hospitality">Hôtellerie</option><option value="crypto-fintech">Crypto &amp; fintech</option></select></div>
+<div class="pv-field"><label for="f-st">Accord d’affichage</label><select id="f-st"><option value="">Tous</option><option value="Oui">Oui</option><option value="En attente">En attente</option><option value="Non demandé">Non demandé</option><option value="Non">Non</option><option value="site">Réseau du site</option></select></div>
+<label class="pv-chk"><input type="checkbox" id="f-stats"> Avec stats d’audience</label>
+<label class="pv-chk"><input type="checkbox" id="f-unk"> Inclure abonnés inconnus</label>
+<div class="pv-field"><label for="f-sort">Tri</label><select id="f-sort"><option value="aud">Audience décroissante</option><option value="name">Nom</option></select></div>
+</aside>
+<section>
+<div class="pv-head"><h2 id="res-t">—</h2><div class="pv-actions"><button class="pv-sbtn" type="button" id="sel-all">Sélectionner les résultats</button><button class="pv-sbtn" type="button" id="sel-none">Vider la sélection</button><button class="pv-sbtn" type="button" id="logout">Fermer</button></div></div>
+<div class="pv-tbl-w"><table class="pv"><thead><tr><th scope="col"><span class="vh">Choisir</span></th><th scope="col">Talent</th><th scope="col">Pays</th><th scope="col">Instagram</th><th scope="col">TikTok</th><th scope="col">Autres</th><th scope="col">Total</th><th scope="col">Accord</th><th scope="col">Représentation</th><th scope="col">Tarifs &amp; notes</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="pv-hist"><h2 class="h3">Propositions récentes <span class="mono muted">(sur ce navigateur)</span></h2><ul id="hist"></ul></div>
+</section>
+</div>
+</div>
+</div>
+
+<div class="pv-bar" id="bar" hidden><div class="wrap">
+<div class="pv-bar-in">
+<p class="pv-count" id="count">0 talent<small>sélectionnés</small></p>
+<div class="pv-field" style="flex:2 1 220px"><label for="p-name">Nom de la proposition</label><input id="p-name" placeholder="Ex. Pizza Hut France"></div>
+<div class="pv-field" style="flex:3 1 260px"><label for="p-msg">Message (facultatif)</label><input id="p-msg" placeholder="Ex. Sélection pour le lancement printemps, Paris & Lyon"></div>
+<div class="pv-field" style="flex:0 1 120px"><label for="p-lang">Langue</label><select id="p-lang"><option value="fr">Français</option><option value="en">English</option></select></div>
+<label class="pv-chk" style="color:#F4F0E7"><input type="checkbox" id="p-rates"> Afficher les tarifs</label>
+<button class="btn btn--light" type="button" id="gen">Générer le lien</button>
+</div>
+<div class="pv-out" id="out"><input id="out-url" readonly aria-label="Lien de la proposition"><button class="btn btn--sm btn--light" type="button" id="copy">Copier</button><a class="btn btn--sm btn--light" id="open" target="_blank" rel="noopener">Ouvrir</a></div>
+</div></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const fmt = v => v == null ? '—' : new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 }).format(v);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const dn = c => { try { return new Intl.DisplayNames(['fr'], { type: 'region' }).of(c); } catch (e) { return c; } };
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const aud = t => t.platforms.reduce((s, p) => s + (p.followers || 0), 0);
+  const known = t => t.platforms.some(p => p.followers != null);
+  let T = [], sel = new Set();
+
+  async function decrypt(pw) {
+    const e = await (await fetch('data/prive.enc.json?v=' + Date.now(), { cache: 'no-store' })).json();
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(e.salt), iterations: e.it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(e.iv) }, key, b64(e.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  $('login').addEventListener('submit', async ev => {
+    ev.preventDefault(); $('err').textContent = 'Ouverture…';
+    try { T = (await decrypt($('pw').value)).talents; $('pw').value = ''; start(); }
+    catch (e) { $('err').textContent = 'Mot de passe incorrect.'; }
+  });
+  $('logout').addEventListener('click', () => location.reload());
+
+  function start() {
+    $('login').hidden = true; $('app').hidden = false; $('bar').hidden = false;
+    [...new Set(T.map(t => t.country))].map(c => [c, dn(c)]).sort((a, b) => a[1].localeCompare(b[1], 'fr')).forEach(([c, n]) => $('f-ctry').insertAdjacentHTML('beforeend', `<option value="${c}">${esc(n)}</option>`));
+    ['f-q', 'f-src', 'f-ctry', 'f-pf', 'f-min', 'f-sec', 'f-st', 'f-stats', 'f-unk', 'f-sort'].forEach(id => $(id).addEventListener('input', render));
+    render(); hist();
+  }
+  function list() {
+    const q = $('f-q').value.trim().toLowerCase(), src = $('f-src').value, c = $('f-ctry').value, pf = $('f-pf').value, min = +$('f-min').value, sec = $('f-sec').value, st = $('f-st').value;
+    let L = T.filter(t => {
+      const P = t.private || {};
+      if (q && !((t.name || '') + ' ' + t.handle + ' ' + (P.representation || '') + ' ' + (P.notes || '') + ' ' + (P.alt || '')).toLowerCase().includes(q)) return false;
+      if (src === 'site' && !P.source.includes('site')) return false;
+      if (src === 'pipe' && !P.source.includes('Pipe')) return false;
+      if (c && t.country !== c) return false;
+      if (pf && !t.platforms.some(p => p.id === pf)) return false;
+      if (sec && !t.sectors.includes(sec)) return false;
+      if (st === 'site' ? P.statut : st && P.statut !== st) return false;
+      if ($('f-stats').checked && !t.audience) return false;
+      if (min && aud(t) < min && !($('f-unk').checked && !known(t))) return false;
+      return true;
+    });
+    return $('f-sort').value === 'name' ? L.sort((a, b) => (a.name || a.handle).localeCompare(b.name || b.handle, 'fr')) : L.sort((a, b) => aud(b) - aud(a));
+  }
+  let cur = [];
+  function render() {
+    cur = list();
+    $('res-t').textContent = `${cur.length} talent${cur.length > 1 ? 's' : ''}`;
+    $('rows').innerHTML = cur.map(t => {
+      const P = t.private || {}, f = id => (t.platforms.find(p => p.id === id) || {}).followers;
+      const other = t.platforms.filter(p => !['instagram', 'tiktok'].includes(p.id) && p.followers).map(p => `${p.id === 'twitch' ? 'Twitch' : p.id.toUpperCase()} ${fmt(p.followers)}`).join(' · ');
+      const stt = P.statut ? `<span class="pv-pill${P.statut === 'Oui' ? ' pv-pill--oui' : P.statut === 'Non' ? ' pv-pill--non' : ''}">${esc(P.statut)}</span>` : '<span class="pv-pill">Site</span>';
+      const nt = (P.tarifs || P.notes) ? `<details><summary>${P.tarifs ? 'Tarifs' : ''}${P.tarifs && P.notes ? ' · ' : ''}${P.notes ? 'Notes' : ''}</summary>${P.tarifs ? `<p><b>Tarifs :</b> ${esc(P.tarifs)}</p>` : ''}${P.notes ? `<p>${esc(P.notes)}</p>` : ''}</details>` : '';
+      const on = sel.has(t.id);
+      return `<tr class="${on ? 'is-sel' : ''}"><td><input type="checkbox" data-id="${esc(t.id)}" ${on ? 'checked' : ''} aria-label="Choisir ${esc(t.name || t.handle)}"></td>
+        <td><div class="pv-nm">${esc(t.name || t.handle)}${t.audience ? ' <span class="pv-pill" title="Stats d’audience disponibles">stats</span>' : ''}</div><div class="pv-hd">${t.instagram ? `<a href="${esc(t.instagram)}" target="_blank" rel="noopener">${esc(t.handle)}</a>` : esc(t.handle)}${P.alt ? ' / ' + esc(P.alt) : ''}</div></td>
+        <td>${esc(t.country)}</td><td class="num">${fmt(f('instagram'))}</td><td class="num">${fmt(f('tiktok'))}</td><td class="num">${esc(other) || '—'}</td>
+        <td class="num">${known(t) ? fmt(aud(t)) : '—'}${P.total ? `<br><span class="muted" title="Total annoncé, toutes plateformes">≈ ${fmt(P.total)}</span>` : ''}</td>
+        <td>${stt}</td><td class="pv-note">${esc(P.representation) || '—'}</td><td class="pv-note">${nt || '—'}</td></tr>`;
+    }).join('');
+    count();
+  }
+  $('rows').addEventListener('change', e => { const id = e.target.dataset.id; if (!id) return; e.target.checked ? sel.add(id) : sel.delete(id); e.target.closest('tr').classList.toggle('is-sel', e.target.checked); count(); });
+  $('sel-all').addEventListener('click', () => { cur.forEach(t => sel.add(t.id)); render(); });
+  $('sel-none').addEventListener('click', () => { sel.clear(); render(); });
+  function count() { $('count').innerHTML = `${sel.size} talent${sel.size > 1 ? 's' : ''}<small>sélectionné${sel.size > 1 ? 's' : ''}</small>`; }
+
+  const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'proposition';
+  async function pack(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    let out = bytes;
+    if ('CompressionStream' in window) { out = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); }
+    let s = ''; out.forEach(b => { s += String.fromCharCode(b); });
+    return ('CompressionStream' in window ? 'z' : 'j') + btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  $('gen').addEventListener('click', async () => {
+    const name = $('p-name').value.trim();
+    if (!name) { $('p-name').focus(); $('p-name').placeholder = 'Donnez un nom à la proposition'; return; }
+    if (!sel.size) { alertBar('Sélectionnez au moins un talent.'); return; }
+    const lang = $('p-lang').value, rates = $('p-rates').checked;
+    const pick = T.filter(t => sel.has(t.id)).sort((a, b) => aud(b) - aud(a)).map(t => {
+      const o = { h: t.handle, n: t.name || '', i: t.instagram || '', c: t.country, v: t.verified ? 1 : 0, s: t.sectors, l: t.languages, e: t.engagement ?? null,
+        p: t.platforms.map(p => ({ id: p.id, f: p.followers ?? null, e: p.engagement ?? null, u: p.url || '', h: p.handle || '' })),
+        k: (t.categories && (t.categories[lang] || t.categories.fr)) || [] };
+      if (t.audience) { const a = {}; for (const [pf, v] of Object.entries(t.audience)) { if (typeof v !== 'object') continue; const x = v.followers || v.engaged; if (!x) continue; a[pf] = { cr: v.credibility ?? null, f: x.female, m: x.male, ag: x.agePeak, co: x.countries, la: x.languages || null, in: x.interests ? (x.interests[lang] || x.interests.fr) : null }; } if (Object.keys(a).length) o.a = a; }
+      if (rates && t.private && t.private.tarifs) o.r = t.private.tarifs;
+      return o;
+    });
+    const payload = { n: name, l: lang, m: $('p-msg').value.trim(), d: new Date().toISOString().slice(0, 10), t: pick };
+    const url = new URL('proposition.html', location.href); url.search = ''; url.hash = slug(name) + '~' + await pack(payload);
+    $('out').style.display = 'flex'; $('out-url').value = url.href; $('open').href = url.href;
+    try { const H = JSON.parse(localStorage.getItem('aster.props') || '[]'); H.unshift({ n: name, d: payload.d, c: pick.length, u: url.href }); localStorage.setItem('aster.props', JSON.stringify(H.slice(0, 30))); } catch (e) {}
+    hist();
+  });
+  function alertBar(m) { $('out').style.display = 'flex'; $('out-url').value = m; $('open').removeAttribute('href'); }
+  $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('out-url').value); $('copy').textContent = 'Copié'; setTimeout(() => { $('copy').textContent = 'Copier'; }, 1600); } catch (e) { $('out-url').select(); } });
+  function hist() {
+    let H = []; try { H = JSON.parse(localStorage.getItem('aster.props') || '[]'); } catch (e) {}
+    $('hist').innerHTML = H.length ? H.map(h => `<li><b>${esc(h.n)}</b><span class="mono muted">${esc(h.d)} · ${h.c} talents</span><a class="ul" href="${esc(h.u)}" target="_blank" rel="noopener">Ouvrir</a></li>`).join('') : '<li class="muted">Aucune proposition pour l’instant.</li>';
+  }
+})();
+</script>
+</body>
+</html>
